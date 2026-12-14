@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KBS Fault Diagnosis Console</title>
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--card2:#18243b;--line:#25324d;--tx:#e8eefc;--mut:#8b9bbd;--acc:#4f8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--watch:#eab308;--r:16px}
+@media(prefers-color-scheme:light){:root{--bg:#eef2fa;--card:#fff;--card2:#f3f6fd;--line:#d9e1f2;--tx:#14203a;--mut:#5d6b8a}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1d3a7a33,transparent),var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#8b5cf6);display:grid;place-items:center;font-weight:800;color:#fff}
+h1{font-size:19px;margin:0}header small{color:var(--mut)}.sp{flex:1}
+.pill{padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 28px;max-width:1500px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 24px #0003}
+.card h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:12px;align-items:center}
+.row label{font-weight:600}.row .v{display:flex;gap:6px;align-items:center}
+.row input[type=number]{width:84px;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:4px 6px;text-align:right}
+.row input[type=range]{grid-column:1/3;width:100%;accent-color:var(--acc)}
+.row input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:var(--line);outline:none}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--acc);border:3px solid var(--card);box-shadow:0 0 0 1px var(--acc);cursor:pointer}
+.row input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--acc);border:3px solid var(--card);cursor:pointer}
+.row.off input[type=range],.row.off input[type=number]{opacity:.35;pointer-events:none}
+.unk{font-size:12px;color:var(--mut);display:flex;gap:4px;align-items:center;cursor:pointer}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:6px 8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--tx);cursor:pointer;font-size:12.5px}
+.chip.on{background:#4f8cff2b;border-color:var(--acc);color:var(--acc);font-weight:600}
+select,.btn{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit;width:100%}
+.btn{cursor:pointer;font-weight:600;text-align:center}.btn:hover{border-color:var(--acc)}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.banner{display:flex;align-items:center;gap:16px;border-radius:var(--r);padding:18px 22px;margin-bottom:16px;border:1px solid;transition:.25s}
+.banner .big{font-size:26px;font-weight:800;letter-spacing:.02em}.banner .dot{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 6px #fff1}
+.banner.NORMAL{background:#22c55e18;border-color:#22c55e66}.banner.NORMAL .dot{background:var(--ok)}
+.banner.OPERATE_WITH_PLAN{background:#f59e0b18;border-color:#f59e0b66}.banner.OPERATE_WITH_PLAN .dot{background:var(--warn)}
+.banner.STOP{background:#ef444420;border-color:#ef444477}.banner.STOP .dot{background:var(--bad)}
+.banner small{color:var(--mut);display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1200px){.two{grid-template-columns:1fr}}
+.gauge{margin-bottom:14px}.gauge .t{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.gauge .t b{font-size:13.5px}
+.track{position:relative;height:12px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.zone{position:absolute;top:0;bottom:0}.ptr{position:absolute;top:-3px;width:4px;height:18px;border-radius:3px;background:var(--tx);box-shadow:0 0 0 2px var(--bg);transition:left .3s}
+.na{color:var(--mut);font-style:italic}
+.bel{display:grid;grid-template-columns:118px 1fr 112px;gap:10px;align-items:center;margin-bottom:11px}
+.bel .nm{font-weight:700}.bel .nm small{display:block;color:var(--mut);font-weight:400;font-size:11.5px}
+.bar{position:relative;height:14px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.fill{height:100%;border-radius:99px;transition:width .35s,background .35s}.tick{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.55}
+.lvl{font-size:11px;font-weight:800;padding:3px 6px;border-radius:6px;text-align:center;white-space:nowrap}
+.CONFIRMED{background:#ef444426;color:#ff7b7b}.PROBABLE{background:#f59e0b26;color:#fbbf24}.WATCH{background:#eab30822;color:#facc15}.NONE{background:var(--card2);color:var(--mut)}
+.act{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card2);border-left-width:5px}
+.act.IMMEDIATE{border-left-color:var(--bad)}.act.PLANNED{border-left-color:var(--warn)}.act.MONITOR{border-left-color:var(--watch)}
+.act .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.act .h b{font-size:15px}
+.mode{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;color:#fff}.mode.IMMEDIATE{background:var(--bad)}.mode.PLANNED{background:#d97706}.mode.MONITOR{background:#a16207}
+.act p{margin:8px 0}.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px}.meta b{color:var(--tx)}
+.safety{display:inline-flex;gap:3px;vertical-align:middle}.safety i{width:12px;height:8px;border-radius:2px;background:var(--line)}.safety i.on{background:var(--bad)}
+.ovr{margin-top:8px;font-size:12.5px;color:#ff9a9a;background:#ef44441a;border-radius:8px;padding:6px 9px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}.tabs button{background:none;border:0;color:var(--mut);padding:9px 14px;cursor:pointer;font-weight:600;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+pre{white-space:pre-wrap;font:12px/1.55 ui-monospace,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;max-height:430px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.k{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--mut)}.empty{color:var(--mut);padding:18px;text-align:center}
+.truth{font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--card2);border:1px dashed var(--line)}
+
+.askrow{display:flex;gap:8px}.askrow input{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit}
+.askrow input:focus{outline:2px solid var(--acc)}.askrow .btn{width:auto;padding:8px 22px;background:var(--acc);color:#fff;border:0}
+.msg{margin-top:14px}.msg .qq{color:var(--mut);font-size:12.5px;margin-bottom:4px}.msg .aa{background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 15px;white-space:pre-wrap;line-height:1.6}
+.fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fb .chip.on{background:#22c55e26;border-color:var(--ok);color:var(--ok)}.fb .chip.bad.on{background:#ef44442b;border-color:var(--bad);color:var(--bad)}
+.lrn{margin-top:12px;font-size:12.5px;color:var(--mut)}.lrn table{margin-top:8px}.lrn b{color:var(--tx)}
+.src{font-size:11.5px;color:var(--mut);margin-top:6px}.fu{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fu .chip{font-size:12px;padding:4px 10px}
+footer{color:var(--mut);text-align:center;padding:10px 0 26px;font-size:12px}
+</style></head><body>
+<header><div class="logo">KB</div><div><h1>Industrial Fault Diagnosis Console</h1><small>Knowledge-Based System · ontology + rules + certainty factors · CT-359</small></div><div class="sp"></div>
+<span class="pill" id="pRules">rules</span><span class="pill">forward + backward chaining</span></header>
+<main>
+<section>
+ <div class="card"><h2>Scenario</h2><select id="scen"><option value="">Load a demo scenario…</option></select>
+  <div class="btns"><button class="btn" id="rnd">🎲 Random test record</button><button class="btn" id="rndf">⚠ Random failure</button></div><div id="truth"></div></div>
+ <div class="card"><h2>Machine readings</h2>
+  <div class="row" style="grid-template-columns:1fr"><label>Product quality type</label><div class="seg" id="type"></div></div>
+  <div id="sliders"></div></div>
+ <div class="card"><h2>Operator observations</h2><div class="chips" id="chips"></div></div>
+ <div class="card"><h2>Stakeholder priority</h2><div class="seg" id="prof"></div><div id="profd" class="na" style="margin-top:8px"></div></div>
+</section>
+<section>
+ <div class="card"><h2>Ask the knowledge base</h2><div class="askrow"><input id="q" placeholder="Ask anything, e.g. “What causes heat dissipation failure?” or describe readings: rpm 1300, torque 46, air temp 300…"><button class="btn" id="askb">Ask</button></div>
+  <div class="chips" id="exq" style="margin-top:10px"></div><div id="chat"></div></div>
+ <div class="banner NORMAL" id="banner"><div class="dot"></div><div><div class="big" id="bt">—</div><small id="bs"></small></div></div>
+ <div class="two">
+  <div class="card"><h2>Evidence</h2><div id="gauges"></div></div>
+  <div class="card"><h2>Fault belief (certainty factor)</h2><div id="bels"></div><div class="na" style="font-size:11.5px">ticks: 0.10 watch · 0.40 probable · 0.70 confirmed</div></div>
+ </div>
+ <div class="card"><h2>Recommended maintenance</h2><div id="acts"></div></div>
+ <div class="card"><h2>Learning from feedback</h2><div class="fb" id="fb"></div><div class="lrn" id="lrn"></div></div>
+ <div class="card"><div class="tabs" id="tabs"></div><div id="tabc"></div></div>
+</section></main>
+<footer>All reasoning runs in the Python inference engine (kbs/engine.py) · this page only collects evidence and shows the explanation</footer>
+<script>
+const $=s=>document.querySelector(s), h=(t,a={},...c)=>{const e=document.createElement(t);Object.entries(a).forEach(([k,v])=>k==='class'?e.className=v:e[k]=v);c.flat().forEach(x=>e.append(x));return e};
+const F=[{k:'air_temp_k',l:'Air temperature',u:'K',min:295,max:305,s:.1,v:300},{k:'process_temp_k',l:'Process temperature',u:'K',min:305,max:315,s:.1,v:310},
+ {k:'rpm',l:'Rotational speed',u:'rpm',min:1000,max:2900,s:10,v:1500},{k:'torque_nm',l:'Torque',u:'Nm',min:3,max:80,s:.1,v:40},{k:'tool_wear_min',l:'Tool wear',u:'min',min:0,max:260,s:1,v:80}];
+const S={type:'M',off:{},obs:new Set(),profile:'balanced',tab:'Explanation',goal:'HDF',meta:null,res:null};let tm;
+function lvlBar(){}
+async function post(){const b={type:S.type,profile:S.profile,observations:[...S.obs]};F.forEach(f=>b[f.k]=S.off[f.k]?null:+$('#n_'+f.k).value);
+ const r=await fetch('/api/diagnose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});S.res=await r.json();draw()}
+const go=()=>{clearTimeout(tm);tm=setTimeout(post,120)};
+function seg(el,items,get,set){el.innerHTML='';items.forEach(([k,l])=>{const b=h('button',{textContent:l,className:get()===k?'on':''});b.onclick=()=>{set(k);seg(el,items,get,set);go()};el.append(b)})}
+function buildSliders(){const box=$('#sliders');box.innerHTML='';F.forEach(f=>{
+ const n=h('input',{type:'number',id:'n_'+f.k,min:f.min,max:f.max,step:f.s,value:f.v}),r=h('input',{type:'range',id:'r_'+f.k,min:f.min,max:f.max,step:f.s,value:f.v}),
+ u=h('input',{type:'checkbox',id:'u_'+f.k}),row=h('div',{class:'row'},h('label',{textContent:f.l+' ['+f.u+']'}),h('div',{class:'v'},n,h('label',{class:'unk'},u,'unknown')),r);
+ r.oninput=()=>{n.value=r.value;go()};n.oninput=()=>{r.value=n.value;go()};u.onchange=()=>{S.off[f.k]=u.checked;row.classList.toggle('off',u.checked);go()};box.append(row)})}
+function setEv(e){S.type=e.type||'M';F.forEach(f=>{const v=e[f.k],off=v==null;S.off[f.k]=off;$('#u_'+f.k).checked=off;$('#n_'+f.k).closest('.row').classList.toggle('off',off);if(!off){$('#n_'+f.k).value=v;$('#r_'+f.k).value=v}});
+ S.obs=new Set((e.observations||'').split(';').filter(Boolean));seg($('#type'),[['L','L (low)'],['M','M (medium)'],['H','H (high)']],()=>S.type,k=>S.type=k);chips();go()}
+function chips(){const c=$('#chips');c.innerHTML='';Object.entries(S.meta.symptoms).forEach(([k,d])=>{const x=h('button',{class:'chip'+(S.obs.has(k)?' on':''),textContent:d,title:k});x.onclick=()=>{S.obs.has(k)?S.obs.delete(k):S.obs.add(k);chips();go()};c.append(x)})}
+function gauge(l,v,min,max,zones,txt,note){const p=v==null?null:Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+ return h('div',{class:'gauge'},h('div',{class:'t'},h('span',{textContent:l}),h('b',{class:v==null?'na':'',textContent:v==null?'unknown (sensor missing)':txt})),
+ h('div',{class:'track'},zones.map(([a,b,c])=>h('div',{class:'zone',style:`left:${(a-min)/(max-min)*100}%;width:${(b-a)/(max-min)*100}%;background:${c}`})),p==null?'':h('div',{class:'ptr',style:`left:calc(${p}% - 2px)`})),h('div',{class:'na',style:'font-size:11.5px;margin-top:3px',textContent:note}))}
+function draw(){const R=S.res;if(!R)return;const P=R.plan,B=$('#banner');B.className='banner '+P.status;
+ $('#bt').textContent={NORMAL:'MACHINE NORMAL',OPERATE_WITH_PLAN:'OPERATE WITH MAINTENANCE PLAN',STOP:'STOP — ACT NOW'}[P.status];
+ $('#bs').textContent=P.status==='STOP'?`Immediate actions: ${P.immediate_downtime_h} h downtime, $${P.immediate_cost_usd} estimated`:P.status==='NORMAL'?'No fault evidence above the watch level':'No immediate stop required; actions can be scheduled';
+ const f=R.facts,r='rgba(239,68,68,.35)',a='rgba(245,158,11,.35)',g='rgba(34,197,94,.25)';
+ const G=$('#gauges');G.innerHTML='';G.append(gauge('Temperature gap (process − air)',f.delta_t,6,14,[[6,8.6,r],[8.6,14,g]],f.delta_t?.toFixed(1)+' K','failure zone below 8.6 K when speed < 1380 rpm'),
+  gauge('Rotational speed',f.rpm,1000,2900,[[1000,1380,a],[1380,2900,g]],f.rpm+' rpm','heat-dissipation risk below 1380 rpm'),
+  gauge('Power (torque × speed)',f.power_w,2000,10500,[[2000,3500,r],[3500,9000,g],[9000,10500,r]],Math.round(f.power_w)+' W','normal band 3500–9000 W'),
+  gauge('Strain ratio (wear × torque / limit)',f.strain_ratio,0,1.4,[[0,.85,g],[.85,1,a],[1,1.4,r]],f.strain_ratio?.toFixed(2),'overstrain above 1.00'),
+  gauge('Tool wear',f.tool_wear_min,0,260,[[0,180,g],[180,240,a],[240,260,r]],f.tool_wear_min+' min','failure window 200–240 min'));
+ const C={CONFIRMED:'#ef4444',PROBABLE:'#f59e0b',WATCH:'#eab308',NONE:'#475569'},bx=$('#bels');bx.innerHTML='';
+ R.beliefs.forEach(b=>{const v=Math.max(0,b.belief);bx.append(h('div',{class:'bel'},h('div',{class:'nm'},b.fault,h('small',{textContent:b.name})),
+  h('div',{class:'bar'},h('div',{class:'fill',style:`width:${v*100}%;background:${C[b.level]}`}),[.1,.4,.7].map(t=>h('i',{class:'tick',style:`left:${t*100}%`}))),
+  h('div',{class:'lvl '+b.level,textContent:(b.belief<0?b.belief.toFixed(2):b.belief.toFixed(2))+' '+(b.level==='NONE'?'':b.level==='CONFIRMED'?'CONFIRMED':b.level)})))});
+ const A=$('#acts');A.innerHTML='';if(!R.items.length)A.append(h('div',{class:'empty',textContent:'✔ No maintenance action required.'}));
+ R.items.forEach(i=>A.append(h('div',{class:'act '+i.mode},h('div',{class:'h'},h('span',{class:'mode '+i.mode,textContent:i.mode}),h('b',{textContent:i.fault+' — '+R.beliefs.find(b=>b.fault===i.fault).name}),h('span',{class:'lvl '+i.level,textContent:i.level+' '+i.belief.toFixed(2)})),
+  h('p',{textContent:(i.mode==='MONITOR'?'Keep monitoring. If it is confirmed: ':i.mode==='PLANNED'?'Schedule at the next planned stop: ':'')+i.action}),h('div',{class:'meta'},h('span',{},'Downtime ',h('b',{textContent:i.downtime_h+' h'})),h('span',{},'Cost ',h('b',{textContent:'$'+i.cost_usd})),h('span',{},'Spare parts ',h('b',{textContent:i.spare_parts})),
+   h('span',{},'Safety ',h('span',{class:'safety'},[1,2,3,4,5].map(n=>h('i',{class:n<=i.safety_risk?'on':''})))),h('span',{},'Priority ',h('b',{textContent:i.priority.toFixed(3)}))),
+  h('div',{class:'meta',style:'margin-top:6px'},h('span',{textContent:'Check: '+i.causes.join(' · ')})),i.safety_override?h('div',{class:'ovr',textContent:'Safety constraint: severity ≥ 4/5 — no stakeholder profile can defer this action.'}):'')));
+ fbDraw();tabs()}
+function tabs(){const T=$('#tabs');T.innerHTML='';['Explanation','Rules','Goal check'].forEach(t=>{const b=h('button',{textContent:t,class:S.tab===t?'on':''});b.onclick=()=>{S.tab=t;tabs()};T.append(b)});
+ const c=$('#tabc'),R=S.res;c.innerHTML='';
+ if(S.tab==='Explanation')c.append(h('pre',{textContent:R.explanation}));
+ if(S.tab==='Rules'){const t=h('table',{},h('tr',{},h('th',{textContent:'Rule'}),h('th',{textContent:'Status'}),h('th',{textContent:'Meaning'}),h('th',{textContent:'CF'})));
+  R.fired.forEach(r=>t.append(h('tr',{},h('td',{textContent:r.id}),h('td',{},h('span',{class:'k',textContent:'fired · '+r.kind})),h('td',{textContent:r.text}),h('td',{textContent:(r.cf>0?'+':'')+r.cf.toFixed(2)}))));
+  R.suppressed.forEach(r=>t.append(h('tr',{},h('td',{textContent:r.id}),h('td',{},h('span',{class:'k',textContent:'overridden by '+r.by})),h('td',{textContent:'Weaker rule suppressed (not counted twice)'}),h('td',{textContent:'—'}))));
+  R.undetermined.forEach(r=>t.append(h('tr',{},h('td',{textContent:r.id}),h('td',{},h('span',{class:'k',textContent:'undetermined'})),h('td',{textContent:'Cannot be evaluated — missing: '+r.missing.join(', ')}),h('td',{textContent:'—'}))));
+  c.append(R.fired.length||R.undetermined.length?t:h('div',{class:'empty',textContent:'No rule fired.'}))}
+ if(S.tab==='Goal check'){const s=h('div',{class:'seg'});['TWF','HDF','PWF','OSF'].forEach(g=>{const b=h('button',{textContent:g,class:S.goal===g?'on':''});b.onclick=()=>{S.goal=g;tabs()};s.append(b)});c.append(s);
+  const B=R.backward[S.goal];c.append(h('p',{},'Hypothesis ',h('b',{textContent:S.goal+'?'}),` — supported belief ${B.supported.toFixed(2)}, best case if unknown evidence confirms: ${B.best_case.toFixed(2)}`));
+  if(B.needs.length)c.append(h('p',{class:'ovr',textContent:'To settle this hypothesis, measure / ask: '+B.needs.join(', ')}));
+  const t=h('table',{},h('tr',{},h('th',{textContent:'Rule'}),h('th',{textContent:'Status'}),h('th',{textContent:'Rule text'})));
+  B.rules.forEach(r=>t.append(h('tr',{},h('td',{textContent:r.id}),h('td',{},h('span',{class:'k',textContent:r.status+(r.overridden_by?' (overridden by '+r.overridden_by+')':'')})),h('td',{textContent:r.text}))));c.append(t)}}
+const rich=(el,t)=>t.split('**').forEach((p,i)=>i%2?el.append(h('b',{textContent:p})):el.append(document.createTextNode(p)));
+async function ask(text){text=(text||'').trim();if(!text)return;$('#q').value='';
+ const r=await (await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,context:S.ctx||{}})})).json();S.ctx=r.context&&Object.keys(r.context).length?r.context:S.ctx;
+ const a=h('div',{class:'aa'});rich(a,r.answer);const m=h('div',{class:'msg'},h('div',{class:'qq',textContent:'You: '+text}),a);
+ if(r.evidence){const b=h('button',{class:'chip on',textContent:'▶ Show in console (gauges, rules, explanation)'});b.onclick=()=>{setEv(r.evidence);window.scrollTo({top:0,behavior:'smooth'})};m.append(h('div',{class:'fu'},b))}
+ if(r.sources&&r.sources.length)m.append(h('div',{class:'src',textContent:'Sources: '+r.sources.slice(0,4).join(' · ')}));
+ if(r.followups&&r.followups.length){const f=h('div',{class:'fu'});r.followups.slice(0,4).forEach(x=>{const c=h('button',{class:'chip',textContent:x});c.onclick=()=>ask(x);f.append(c)});m.append(f)}
+ const c=$('#chat');c.prepend(m);while(c.children.length>5)c.lastChild.remove()}
+const FA=['TWF','HDF','PWF','OSF'];S.wrong=false;S.actual=new Set();
+async function sendFb(c){const b={type:S.type,observations:[...S.obs],confirmed:c};F.forEach(f=>b[f.k]=S.off[f.k]?null:+$('#n_'+f.k).value);
+ const r=await (await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();S.wrong=false;S.actual=new Set();lrnDraw(r.feedback_cases,'Thanks - feedback stored. ');}
+function fbDraw(){const B=$('#fb');B.innerHTML='';B.append(h('span',{textContent:'Was this diagnosis right?'}));
+ const ok=h('button',{class:'chip on',textContent:'✔ Correct'});ok.onclick=()=>sendFb(S.res.beliefs.filter(b=>b.belief>=0.4).map(b=>b.fault));
+ const no=h('button',{class:'chip bad'+(S.wrong?' on':''),textContent:'✘ Wrong - the real fault was…'});no.onclick=()=>{S.wrong=!S.wrong;fbDraw()};B.append(ok,no);
+ if(S.wrong){FA.forEach(f=>{const c=h('button',{class:'chip'+(S.actual.has(f)?' on':''),textContent:f});c.onclick=()=>{S.actual.has(f)?S.actual.delete(f):S.actual.add(f);fbDraw()};B.append(c)});
+  const s=h('button',{class:'chip on',textContent:'Send ('+(S.actual.size?[...S.actual].join('+'):'no fault')+')'});s.onclick=()=>sendFb([...S.actual]);B.append(s)}}
+async function lrnDraw(n,pre=''){const st=await (await fetch('/api/learning')).json();const L=$('#lrn');L.innerHTML='';
+ L.append(h('div',{},pre,h('b',{textContent:(n??st.feedback_cases)+' feedback case(s) stored'}),st.learned_rules_file?' · learned certainty factors are active':' · certainty factors not yet updated'));
+ const rb=h('button',{class:'chip on',textContent:'⟳ Relearn certainty factors',style:'margin-top:8px'}),rs=h('button',{class:'chip',textContent:'Reset learning',style:'margin:8px 0 0 6px'});
+ rb.onclick=async()=>{const r=await (await fetch('/api/relearn',{method:'POST'})).json();go();showCh(r.changes)};rs.onclick=async()=>{await fetch('/api/learning/reset',{method:'POST'});go();lrnDraw(0,'Learning reset. ')};L.append(rb,rs);
+ if(st.changes.length)showCh(st.changes)}
+function showCh(ch){const L=$('#lrn');L.querySelector('table')?.remove();if(!ch.length)return;const t=h('table',{},h('tr',{},['Rule','Certainty factor','Feedback cases'].map(x=>h('th',{textContent:x}))));
+ ch.forEach(c=>t.append(h('tr',{},h('td',{textContent:c.rule}),h('td',{textContent:c.old_cf.toFixed(2)+' → '+c.new_cf.toFixed(2)}),h('td',{textContent:c.feedback_cases}))));L.append(t)}
+async function init(){S.meta=await (await fetch('/api/meta')).json();buildSliders();
+ seg($('#prof'),Object.keys(S.meta.profiles).map(k=>[k,k.replace('_',' ')]),()=>S.profile,k=>{S.profile=k;$('#profd').textContent=S.meta.profiles[k]});$('#profd').textContent=S.meta.profiles[S.profile];
+ const sc=$('#scen');Object.entries(S.meta.scenarios).forEach(([k,v])=>sc.append(h('option',{value:k,textContent:v.title})));
+ sc.onchange=()=>{if(sc.value){$('#truth').innerHTML='';setEv(S.meta.scenarios[sc.value].evidence)}};
+ const rnd=async f=>{const d=await (await fetch('/api/testrow'+(f?'?failure=1':''))).json();sc.value='';setEv(d.evidence);
+  const t=Object.entries(d.truth).filter(([,v])=>v).map(([k])=>k);$('#truth').innerHTML='';$('#truth').append(h('div',{class:'truth'},h('b',{textContent:'Ground truth (dataset label): '}),t.length?t.join(', '):(d.unexplained?'failure with no labelled mode':'healthy')))};
+ $('#rnd').onclick=()=>rnd(false);$('#rndf').onclick=()=>rnd(true);
+ $('#pRules').textContent='knowledge base loaded';$('#askb').onclick=()=>ask($('#q').value);$('#q').onkeydown=e=>{if(e.key==='Enter')ask($('#q').value)};S.meta.examples.slice(0,5).forEach(x=>{const c=h('button',{class:'chip',textContent:x.length>46?x.slice(0,44)+'…':x,title:x});c.onclick=()=>ask(x);$('#exq').append(c)});lrnDraw();setEv({type:'M',air_temp_k:300,process_temp_k:310,rpm:1500,torque_nm:40,tool_wear_min:80,observations:''})}
+init();
+</script></body></html>

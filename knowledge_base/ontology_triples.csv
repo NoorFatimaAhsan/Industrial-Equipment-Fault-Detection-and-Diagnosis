@@ -1,0 +1,115 @@
+subject,relation,object,source
+CNC_Milling_Machine,isA,Equipment,"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasProductVariant,Type_L,"Matzka (2020), AI4I 2020 dataset documentation"
+Type_L,hasStrainLimit,11000,"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasProductVariant,Type_M,"Matzka (2020), AI4I 2020 dataset documentation"
+Type_M,hasStrainLimit,12000,"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasProductVariant,Type_H,"Matzka (2020), AI4I 2020 dataset documentation"
+Type_H,hasStrainLimit,13000,"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasComponent,Cutting_Tool,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Cutting_Tool,monitoredBy,tool_wear_min,"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasComponent,Cooling_System,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Cooling_System,monitoredBy,delta_t (process - air temperature),"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasComponent,Motor_Drive,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Motor_Drive,monitoredBy,power_w (torque x speed),"Matzka (2020), AI4I 2020 dataset documentation"
+CNC_Milling_Machine,hasComponent,Spindle_Assembly,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Spindle_Assembly,monitoredBy,"strain (tool wear x torque), rpm","Matzka (2020), AI4I 2020 dataset documentation"
+TWF,isA,Fault,"Matzka (2020), AI4I 2020 dataset documentation"
+TWF,hasName,Tool Wear Failure,"Matzka (2020), AI4I 2020 dataset documentation"
+TWF,affects,Cutting_Tool,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+TWF,detectedWhen,tool_wear_min near/above 200 min (failure at a random point in 200-240 min),"Matzka (2020), AI4I 2020 dataset documentation"
+C_ABRASIVE_WEAR,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+TWF,causedBy,C_ABRASIVE_WEAR,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_EXCESS_CUT_TIME,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+TWF,causedBy,C_EXCESS_CUT_TIME,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_WRONG_TOOL_GRADE,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+TWF,causedBy,C_WRONG_TOOL_GRADE,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_NOISE,indicates,TWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_FINISH,indicates,TWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_VIB,indicates,TWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,isA,Fault,"Matzka (2020), AI4I 2020 dataset documentation"
+HDF,hasName,Heat Dissipation Failure,"Matzka (2020), AI4I 2020 dataset documentation"
+HDF,affects,Cooling_System,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,detectedWhen,(process - air temperature) < 8.6 K AND rotational speed < 1380 rpm,"Matzka (2020), AI4I 2020 dataset documentation"
+C_COOLANT_LOW,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,causedBy,C_COOLANT_LOW,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_FILTER_BLOCK,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,causedBy,C_FILTER_BLOCK,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_LOW_AIRFLOW,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,causedBy,C_LOW_AIRFLOW,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_HOT,indicates,HDF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_COOLANT_LOW,indicates,HDF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,isA,Fault,"Matzka (2020), AI4I 2020 dataset documentation"
+PWF,hasName,Power Failure,"Matzka (2020), AI4I 2020 dataset documentation"
+PWF,affects,Motor_Drive,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,detectedWhen,power = torque x omega < 3500 W or > 9000 W,"Matzka (2020), AI4I 2020 dataset documentation"
+C_SUPPLY_VOLT,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,causedBy,C_SUPPLY_VOLT,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_DRIVE_FAULT,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,causedBy,C_DRIVE_FAULT,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_SETPOINT,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,causedBy,C_SETPOINT,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_BURN,indicates,PWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_TRIP,indicates,PWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,isA,Fault,"Matzka (2020), AI4I 2020 dataset documentation"
+OSF,hasName,Overstrain Failure,"Matzka (2020), AI4I 2020 dataset documentation"
+OSF,affects,Spindle_Assembly,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,detectedWhen,tool_wear x torque > 11000 / 12000 / 13000 min*Nm for type L / M / H,"Matzka (2020), AI4I 2020 dataset documentation"
+C_EXCESS_DOC,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,causedBy,C_EXCESS_DOC,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_DULL_TOOL_LOAD,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,causedBy,C_DULL_TOOL_LOAD,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+C_BEARING,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,causedBy,C_BEARING,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_STALL,indicates,OSF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_VIB,indicates,OSF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+RNF,isA,Fault,"Matzka (2020), AI4I 2020 dataset documentation"
+RNF,hasName,Random Failure,"Matzka (2020), AI4I 2020 dataset documentation"
+RNF,detectedWhen,none - occurs with ~0.1 % probability irrespective of parameters,"Matzka (2020), AI4I 2020 dataset documentation"
+C_UNKNOWN,isA,Cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+RNF,causedBy,C_UNKNOWN,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_NOISE,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_VIB,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_FINISH,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_HOT,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_COOLANT_LOW,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_BURN,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_TRIP,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+S_STALL,isA,Symptom,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_TWF,isA,MaintenanceAction,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+TWF,requires,A_TWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_TWF,hasSafetyRisk,2,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_TWF,hasDowntimeHours,0.5,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_TWF,hasCostUSD,60,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_HDF,isA,MaintenanceAction,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+HDF,requires,A_HDF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_HDF,hasSafetyRisk,3,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_HDF,hasDowntimeHours,2.0,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_HDF,hasCostUSD,150,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_PWF,isA,MaintenanceAction,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+PWF,requires,A_PWF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_PWF,hasSafetyRisk,5,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_PWF,hasDowntimeHours,4.0,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_PWF,hasCostUSD,400,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_OSF,isA,MaintenanceAction,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+OSF,requires,A_OSF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_OSF,hasSafetyRisk,4,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_OSF,hasDowntimeHours,3.0,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_OSF,hasCostUSD,300,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_RNF,isA,MaintenanceAction,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+RNF,requires,A_RNF,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_RNF,hasSafetyRisk,1,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_RNF,hasDowntimeHours,0.25,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+A_RNF,hasCostUSD,20,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Machine_Operator,concernedWith,"Early, understandable warnings",Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Machine_Operator,concernedWith,Clear next action,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Machine_Operator,concernedWith,Ability to report observations,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Maintenance_Engineer,concernedWith,Correct fault + probable cause,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Maintenance_Engineer,concernedWith,Spare parts / skills needed,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Maintenance_Engineer,concernedWith,Explanation of how conclusion was reached,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Safety_Officer,concernedWith,No unsafe operation,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Safety_Officer,concernedWith,Hard stop on high-severity faults,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Production_Manager,concernedWith,Minimal unplanned downtime,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Production_Manager,concernedWith,Production continuity,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Maintenance_Budget_Owner,concernedWith,Low repair and downtime cost,Team assumption - illustrative expert estimate (validate with maintenance engineer)
+Maintenance_Budget_Owner,concernedWith,Avoid unnecessary part replacement,Team assumption - illustrative expert estimate (validate with maintenance engineer)

@@ -1,0 +1,8 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+joblib
+python-docx
+pytest
+flask
